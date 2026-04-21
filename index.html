@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sai Varsha Padigala — Cyber Security</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c10;
+      --bg2: #0d1117;
+      --panel: #111820;
+      --border: #1e2d3d;
+      --accent: #00e5ff;
+      --accent2: #7b61ff;
+      --green: #39d353;
+      --text: #c9d1d9;
+      --muted: #6a7a8a;
+      --white: #f0f6fc;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 40px; height: 40px;
+      border: 1px solid rgba(0,229,255,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.3s, height 0.3s;
+    }
+
+    /* Grid overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Noise texture */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(8,12,16,0.92);
+      border-color: var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--white);
+      letter-spacing: 0.05em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%);
+      top: 50%; left: 30%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .hero-glow2 {
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(123,97,255,0.06) 0%, transparent 70%);
+      top: 20%; right: 10%;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(0,229,255,0.3);
+      padding: 6px 14px;
+      border-radius: 2px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-tag .dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    h1.hero-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 0.95;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.4s forwards;
+    }
+    h1.hero-name .accent { color: var(--accent); }
+
+    .hero-role {
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      color: var(--muted);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.55s forwards;
+    }
+    .hero-role span { color: var(--accent2); }
+
+    .hero-summary {
+      max-width: 540px;
+      font-size: 0.85rem;
+      line-height: 1.9;
+      color: var(--text);
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.7s forwards;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.85s forwards;
+    }
+
+    .btn-primary {
+      padding: 12px 28px;
+      background: var(--accent);
+      color: #000;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(0,229,255,0.4);
+    }
+
+    .btn-outline {
+      padding: 12px 28px;
+      background: transparent;
+      color: var(--accent);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid rgba(0,229,255,0.4);
+      cursor: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: rgba(0,229,255,0.05);
+      box-shadow: 0 0 20px rgba(0,229,255,0.15);
+    }
+
+    /* terminal blink */
+    .blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* Hero terminal card */
+    .hero-terminal {
+      position: absolute;
+      right: 48px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 340px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeLeft 0.8s 1s forwards;
+    }
+    .terminal-header {
+      background: #161f2a;
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot-r { width:12px;height:12px;border-radius:50%;background:#ff5f57; }
+    .dot-y { width:12px;height:12px;border-radius:50%;background:#febc2e; }
+    .dot-g { width:12px;height:12px;border-radius:50%;background:#28c840; }
+    .terminal-title { font-size:0.65rem;color:var(--muted);margin-left:auto;letter-spacing:0.1em; }
+    .terminal-body { padding: 20px; font-size: 0.72rem; line-height: 1.8; }
+    .t-line { display: flex; gap: 8px; }
+    .t-prompt { color: var(--green); }
+    .t-cmd { color: var(--white); }
+    .t-out { color: var(--muted); padding-left: 16px; }
+    .t-key { color: var(--accent2); }
+    .t-val { color: var(--accent); }
+
+    /* SECTIONS */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 48px;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--accent);
+    }
+
+    h2.section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 60px;
+    }
+
+    /* SKILLS */
+    #skills { background: var(--bg2); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: 4px;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .skill-card:hover {
+      border-color: rgba(0,229,255,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+    .skill-card:hover::before { transform: scaleX(1); }
+
+    .skill-category {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .skill-items { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag {
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--text);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .skill-tag:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* PROJECTS */
+    .projects-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .project-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      padding: 32px 36px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: start;
+      gap: 24px;
+      transition: border-color 0.3s, background 0.3s;
+      cursor: none;
+    }
+    .project-item:hover {
+      border-left-color: var(--accent);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .project-num {
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      padding-top: 4px;
+      min-width: 40px;
+    }
+
+    .project-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .project-desc {
+      font-size: 0.78rem;
+      line-height: 1.85;
+      color: var(--muted);
+      max-width: 600px;
+    }
+    .project-tags { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .project-tag {
+      font-size: 0.62rem;
+      padding: 3px 8px;
+      background: rgba(123,97,255,0.1);
+      border: 1px solid rgba(123,97,255,0.3);
+      color: var(--accent2);
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+    .project-arrow {
+      font-size: 1.2rem;
+      color: var(--border);
+      transition: color 0.3s, transform 0.3s;
+    }
+    .project-item:hover .project-arrow { color: var(--accent); transform: translateX(4px); }
+
+    /* EDUCATION */
+    #education { background: var(--bg2); }
+
+    .edu-timeline { position: relative; padding-left: 24px; }
+    .edu-timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 10px; bottom: 10px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+    }
+
+    .edu-item {
+      position: relative;
+      padding: 0 0 48px 36px;
+    }
+    .edu-item::before {
+      content: '';
+      position: absolute;
+      left: -5px; top: 6px;
+      width: 10px; height: 10px;
+      border: 2px solid var(--accent);
+      background: var(--bg2);
+      border-radius: 50%;
+    }
+
+    .edu-year {
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      margin-bottom: 6px;
+    }
+    .edu-degree {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .edu-school { font-size: 0.78rem; color: var(--muted); }
+    .edu-grade {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: var(--green);
+      border: 1px solid rgba(57,211,83,0.3);
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+
+    /* CERTIFICATIONS */
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .cert-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 28px;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .cert-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    .cert-bg-num {
+      position: absolute;
+      right: -10px; bottom: -20px;
+      font-family: 'Syne', sans-serif;
+      font-size: 6rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.02);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cert-issuer {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 10px;
+    }
+    .cert-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--white);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .cert-desc { font-size: 0.72rem; line-height: 1.7; color: var(--muted); }
+
+    /* CONTACT */
+    #contact {
+      text-align: center;
+      padding: 120px 48px;
+    }
+    .contact-inner { max-width: 600px; margin: 0 auto; }
+
+    .contact-email {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-block;
+      margin: 24px 0 8px;
+      border-bottom: 1px solid rgba(0,229,255,0.3);
+      padding-bottom: 4px;
+      transition: border-color 0.2s;
+    }
+    .contact-email:hover { border-color: var(--accent); }
+
+    .contact-phone {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 24px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translate(24px, -50%); }
+      to { opacity: 1; transform: translate(0, -50%); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section { padding: 80px 24px; }
+      #hero { padding: 0 24px; }
+      .hero-terminal { display: none; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-logo">SVP<span>.</span></div>
+    <div class="nav-links">
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#education">Education</a>
+      <a href="#certifications">Certs</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="dot"></span>
+        Available for Internships
+      </div>
+      <h1 class="hero-name">
+        Sai Varsha<br>
+        <span class="accent">Padigala</span>
+      </h1>
+      <p class="hero-role">B.Tech Cyber Security · <span>Amrita Vishwa Vidyapeetham</span></p>
+      <p class="hero-summary">
+        Third-year Cyber Security student with hands-on knowledge in network security and cryptography. Experienced with Wireshark, Burp Suite, and Kali Linux — eager to build, break, and secure systems.
+      </p>
+      <div class="hero-ctas">
+        <a href="#projects" class="btn-primary">View Projects</a>
+        <a href="#contact" class="btn-outline">Get in Touch</a>
+      </div>
+    </div>
+
+    <!-- Terminal Card -->
+    <div class="hero-terminal">
+      <div class="terminal-header">
+        <span class="dot-r"></span>
+        <span class="dot-y"></span>
+        <span class="dot-g"></span>
+        <span class="terminal-title">sai@varsha ~ whoami</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">cat profile.json</span></div>
+        <div style="height:8px;"></div>
+        <div class="t-out"><span class="t-key">"name"</span>: <span class="t-val">"Sai Varsha"</span>,</div>
+        <div class="t-out"><span class="t-key">"role"</span>: <span class="t-val">"Cyber Security"</span>,</div>
+        <div class="t-out"><span class="t-key">"year"</span>: <span class="t-val">"3rd Year B.Tech"</span>,</div>
+        <div class="t-out"><span class="t-key">"cgpa"</span>: <span class="t-val">6.8</span>,</div>
+        <div class="t-out"><span class="t-key">"tools"</span>: [</div>
+        <div class="t-out" style="padding-left:32px;"><span class="t-val">"Wireshark"</span>, <span class="t-val">"BurpSuite"</span>,</div>
+        <div class="t-out" style="padding-left:32px;"><span class="t-val">"KaliLinux"</span></div>
+        <div class="t-out">],</div>
+        <div class="t-out"><span class="t-key">"status"</span>: <span class="t-val">"seeking_internship"</span></div>
+        <div style="height:8px;"></div>
+        <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd blink">_</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-label">Capabilities</div>
+    <h2 class="section-title">Skills &amp; Tools</h2>
+    <div class="skills-grid reveal">
+      <div class="skill-card">
+        <div class="skill-category">Programming</div>
+        <div class="skill-items">
+          <span class="skill-tag">C</span>
+          <span class="skill-tag">C++</span>
+          <span class="skill-tag">Java (Basics)</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Web Development</div>
+        <div class="skill-items">
+          <span class="skill-tag">HTML</span>
+          <span class="skill-tag">CSS</span>
+          <span class="skill-tag">JavaScript</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Security Tools</div>
+        <div class="skill-items">
+          <span class="skill-tag">Wireshark</span>
+          <span class="skill-tag">Burp Suite</span>
+          <span class="skill-tag">Kali Linux</span>
+          <span class="skill-tag">Cisco Packet Tracer</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Networking</div>
+        <div class="skill-items">
+          <span class="skill-tag">TCP/IP</span>
+          <span class="skill-tag">OSI Model</span>
+          <span class="skill-tag">DNS</span>
+          <span class="skill-tag">HTTP/HTTPS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Operating Systems</div>
+        <div class="skill-items">
+          <span class="skill-tag">Kali Linux</span>
+          <span class="skill-tag">Ubuntu</span>
+          <span class="skill-tag">Windows</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Core Concepts</div>
+        <div class="skill-items">
+          <span class="skill-tag">Network Security</span>
+          <span class="skill-tag">Cryptography</span>
+          <span class="skill-tag">Pen Testing</span>
+          <span class="skill-tag">VAPT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-label">Work</div>
+    <h2 class="section-title">Projects</h2>
+    <div class="projects-list reveal">
+
+      <div class="project-item">
+        <div class="project-num">01</div>
+        <div>
+          <div class="project-name">IoT-Based Noise Level Monitoring &amp; Alert System</div>
+          <div class="project-desc">Designed and implemented a smart noise pollution monitoring system for urban junctions using ESP32. Processed audio signals to estimate dB levels, triggered alerts based on thresholds, and enabled real-time monitoring via a ThingSpeak dashboard.</div>
+          <div class="project-tags">
+            <span class="project-tag">ESP32</span>
+            <span class="project-tag">IoT</span>
+            <span class="project-tag">ThingSpeak</span>
+            <span class="project-tag">Signal Processing</span>
+          </div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+
+      <div class="project-item">
+        <div class="project-num">02</div>
+        <div>
+          <div class="project-name">Multimodal Learning for Fake News Detection</div>
+          <div class="project-desc">Designed a multimodal deep learning framework to identify fake news by combining textual and visual data. Utilized BERT for text analysis and ResNet-18 for image feature extraction, integrating both using a transformer-based fusion model.</div>
+          <div class="project-tags">
+            <span class="project-tag">BERT</span>
+            <span class="project-tag">ResNet-18</span>
+            <span class="project-tag">Deep Learning</span>
+            <span class="project-tag">NLP</span>
+            <span class="project-tag">Computer Vision</span>
+          </div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+
+      <div class="project-item">
+        <div class="project-num">03</div>
+        <div>
+          <div class="project-name">Fake Logo Detection System</div>
+          <div class="project-desc">Developed a CNN model to detect and classify fake brand logos from authentic ones using image datasets. Improved model performance through data augmentation, hyperparameter tuning, and real-time testing with custom logo samples.</div>
+          <div class="project-tags">
+            <span class="project-tag">CNN</span>
+            <span class="project-tag">Computer Vision</span>
+            <span class="project-tag">Data Augmentation</span>
+            <span class="project-tag">PyTorch/TensorFlow</span>
+          </div>
+        </div>
+        <div class="project-arrow">→</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section-label">Background</div>
+    <h2 class="section-title">Education</h2>
+    <div class="edu-timeline reveal">
+
+      <div class="edu-item">
+        <div class="edu-year">2023 – 2027</div>
+        <div class="edu-degree">B.Tech in Cyber Security</div>
+        <div class="edu-school">Amrita Vishwa Vidyapeetham, Coimbatore</div>
+        <div class="edu-grade">◆ CGPA: 6.8 (Ongoing)</div>
+      </div>
+
+      <div class="edu-item">
+        <div class="edu-year">2021 – 2023</div>
+        <div class="edu-degree">Higher Secondary (MPC)</div>
+        <div class="edu-school">Narayana Junior College, Hyderabad</div>
+        <div class="edu-grade">◆ 96.4%</div>
+      </div>
+
+      <div class="edu-item">
+        <div class="edu-year">2021</div>
+        <div class="edu-degree">Secondary School Education (CBSE)</div>
+        <div class="edu-school">SR Prime School, Warangal</div>
+        <div class="edu-grade">◆ 68.3%</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section id="certifications">
+    <div class="section-label">Credentials</div>
+    <h2 class="section-title">Certifications</h2>
+    <div class="cert-grid reveal">
+
+      <div class="cert-card">
+        <div class="cert-bg-num">01</div>
+        <div class="cert-issuer">Cisco</div>
+        <div class="cert-name">Introduction to Cyber Security</div>
+        <div class="cert-desc">Foundational course covering cyber threats, online safety, and core security principles.</div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-bg-num">02</div>
+        <div class="cert-issuer">Cisco</div>
+        <div class="cert-name">Ethical Hacker</div>
+        <div class="cert-desc">Knowledge in penetration testing, vulnerability assessment, attack methodologies, and security best practices.</div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-bg-num">03</div>
+        <div class="cert-issuer">CyberVerse Foundation</div>
+        <div class="cert-name">Cyber Crime Intervention Officer</div>
+        <div class="cert-desc">Certified with knowledge in cyber laws, cyber threat handling, and reporting procedures.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="section-label" style="justify-content:center;">Contact</div>
+      <h2 class="section-title" style="margin-bottom:16px;">Let's Connect</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Open to internships, projects, and collaborations in cyber security.</p>
+      <a href="mailto:saivarshapadigala@gmail.com" class="contact-email">saivarshapadigala@gmail.com</a>
+      <div class="contact-phone">+91 90592 69438</div>
+      <a href="mailto:saivarshapadigala@gmail.com" class="btn-primary" style="display:inline-block;">Send a Message</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 Padigala Sai Varsha</span>
+    <span style="color:var(--border);">///</span>
+    <span>B.Tech Cyber Security · Amrita Vishwa Vidyapeetham</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .project-item, .skill-card, .cert-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px';
+        cursor.style.height = '20px';
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px';
+        cursor.style.height = '12px';
+        ring.style.width = '40px';
+        ring.style.height = '40px';
+      });
+    });
+
+    // Navbar scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
